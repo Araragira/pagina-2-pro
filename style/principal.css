@@ -364,7 +364,6 @@ footer {
 /* Libro de reclamaciones y chat */
 
 .libro-reclamaciones {
-    /* Siempre abajo, en el flujo del documento (no flota a la derecha) */
     position: static !important;
     right: auto !important;
     top: auto !important;
@@ -378,17 +377,17 @@ footer {
     max-width: 1120px;
     margin: 24px auto;
     padding: 18px 24px;
-    background: #fff;
+    background: var(--tinta);
     border: 1px solid var(--tinta);
     border-top: 4px solid var(--rojo);
     text-align: left;
-    color: var(--tinta);
+    color: var(--papel  );
     z-index: 1;
 }
 
 .libro-reclamaciones:hover {
-    background: var(--tinta);
-    color: #fff;
+    background: var(--gris);
+    color: var(--tinta);
 }
 
 .libro-reclamaciones:hover .icono-libro {
