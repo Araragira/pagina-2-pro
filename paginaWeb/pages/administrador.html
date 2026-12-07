@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrador</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23D0021B'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='20' fill='white' text-anchor='middle'%3EV%3C/text%3E%3C/svg%3E">
+    <meta name="description" content="Librería y piñatería Vivileza: útiles escolares, artículos de fiesta y compras en línea.">
+    <link rel="stylesheet" href="../style/principal.css">
+</head>
+
+<body>
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-box">
+            <h2>Administrador</h2>
+            <input type="password" id="passwordInput" placeholder="Contraseña"
+                onkeydown="if(event.key==='Enter')verificarPassword()">
+            <button onclick="verificarPassword()">Entrar</button>
+            <div class="login-error" id="loginError"></div>
+        </div>
+    </div>
+
+    <div class="header">
+        <div class="logo">Vivi<span>leza</span> · Administrador</div>
+        <a href="indexEmp.html" class="btn-back">← Regresar</a>
+    </div>
+
+    <div class="dashboard" id="contenido">
+        <div class="stats">
+            <div class="stat-card">
+                <div class="number" id="total">S/ 0</div>
+                <div>Total vendido</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="cantidad">0</div>
+                <div>Ventas</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="promedio">S/ 0</div>
+                <div>Promedio</div>
+            </div>
+        </div>
+
+        <h2 style="margin-bottom:12px">Ventas realizadas</h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Productos</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const PASSWORD = "admin";
+        let intentos = 0;
+
+        function verificarPassword() {
+            if (intentos >= 3) {
+                document.getElementById("loginError").style.display = "block";
+                document.getElementById("loginError").textContent = "Bloqueado. Espera al administrador.";
+                return;
+            }
+            if (document.getElementById("passwordInput").value === PASSWORD) {
+                document.getElementById("loginOverlay").style.display = "none";
+                intentos = 0;
+                cargar();
+            } else {
+                intentos++;
+                document.getElementById("loginError").style.display = "block";
+                document.getElementById("loginError").textContent = `Incorrecta. Intentos: ${intentos}/3`;
+                document.getElementById("passwordInput").value = "";
+            }
+        }
+
+        function cargar() {
+            const ventas = JSON.parse(localStorage.getItem("ventas")) || [];
+            const total = ventas.reduce((s, v) => s + v.total, 0);
+            document.getElementById("total").textContent = "S/ " + total.toFixed(2);
+            document.getElementById("cantidad").textContent = ventas.length;
+            document.getElementById("promedio").textContent = ventas.length ? "S/ " + (total / ventas.length).toFixed(2) : "S/ 0";
+
+            const tbody = document.getElementById("tabla");
+            if (ventas.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;padding:30px;color:#888">Sin ventas</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = ventas.map(v => `
+                <tr>
+                    <td style="vertical-align:top; white-space:nowrap">${v.fecha}</td>
+                    <td style="vertical-align:top">
+                        ${v.productos.split(", ").map(p => `• ${p}`).join("<br>")}
+                    </td>
+                    <td style="color:#16a34a; font-weight:bold; vertical-align:top; text-align:right">
+                        S/${v.total.toFixed(2)}
+                    </td>
+                </tr>
+            `).join("");
+        }
+    </script>
+</body>
+
+</html>

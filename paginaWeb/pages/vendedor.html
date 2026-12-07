@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendedor</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23D0021B'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='20' fill='white' text-anchor='middle'%3EV%3C/text%3E%3C/svg%3E">
+    <meta name="description" content="Librería y piñatería Vivileza: útiles escolares, artículos de fiesta y compras en línea.">
+    <link rel="stylesheet" href="../style/principal.css">
+</head>
+
+<body>
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-box">
+            <h2>Vendedor</h2>
+            <input type="password" id="passwordInput" placeholder="Contraseña"
+                onkeydown="if(event.key==='Enter')verificarPassword()">
+            <button onclick="verificarPassword()">Entrar</button>
+            <div class="login-error" id="loginError"></div>
+        </div>
+    </div>
+
+    <div class="header">
+        <div class="logo">Vivi<span>leza</span> · Vendedor</div>
+        <a href="indexEmp.html" class="btn-back">← Regresar</a>
+    </div>
+
+    <div class="main" id="contenido">
+        <div>
+            <h2 style="margin-bottom:12px">Productos</h2>
+            <input type="text" id="buscador" placeholder="Buscar..." oninput="filtrar()" style="margin-bottom:15px">
+            <div class="products-grid" id="products"></div>
+        </div>
+
+        <div class="cart-section">
+            <h2>Carrito</h2>
+            <div class="success-msg" id="successMsg">Venta realizada</div>
+            <div id="cartItems">
+                <div style="text-align:center;color:#888;padding:20px">Vacío</div>
+            </div>
+            <div class="total-box">
+                <div>Total</div>
+                <div class="amount" id="total">S/ 0.00</div>
+            </div>
+            <button class="btn-sell" id="btnSell" disabled onclick="vender()">Realizar Venta</button>
+            <button class="btn-clear" onclick="limpiar()">Vaciar</button>
+        </div>
+    </div>
+
+    <script>
+        const PASSWORD = "vendedor";
+        let intentos = 0;
+        let carrito = [];
+        let inventario = JSON.parse(localStorage.getItem("inventario")) || [
+            { id: 1, nombre: "Boligrafo Faber Castell Trilux 032-M Surtido X 12 Und", precio: 9.80, stock: 8 },
+            { id: 2, nombre: "Plumón Indeleble Delgado Vinifan Best Color 420 X 12 Und", precio: 9.90, stock: 15 },
+            { id: 3, nombre: "Plumón Lavable Delgado Crayola Super Tips X 100 Und", precio: 109.90, stock: 3 },
+            { id: 4, nombre: "Rotulador Stabilo Extrafino 88 Estuche X 10 Und", precio: 35.50, stock: 11 },
+            { id: 5, nombre: "Colores Largos Bicolor Ove Triangulares X 12 Und", precio: 7.10, stock: 6 },
+            { id: 6, nombre: "Cuaderno Cuadriculado Anillado Iris Color A4 170 Hojas", precio: 25.50, stock: 4 },
+            { id: 7, nombre: "Boligrafo Artesco Trimax Trend GL32M Surtido X 10 Und", precio: 10.60, stock: 9 },
+            { id: 8, nombre: "Plumón Delgado Artesco Power Tips Punta Cónica X 100 Und", precio: 95.70, stock: 2 }
+        ];
+        localStorage.setItem("inventario", JSON.stringify(inventario));
+
+        function verificarPassword() {
+            if (intentos >= 3) {
+                document.getElementById("loginError").style.display = "block";
+                document.getElementById("loginError").textContent = "Bloqueado. Espera al administrador.";
+                return;
+            }
+            if (document.getElementById("passwordInput").value === PASSWORD) {
+                document.getElementById("loginOverlay").style.display = "none";
+                intentos = 0;
+            } else {
+                intentos++;
+                document.getElementById("loginError").style.display = "block";
+                document.getElementById("loginError").textContent = `Incorrecta. Intentos: ${intentos}/3`;
+                document.getElementById("passwordInput").value = "";
+            }
+        }
+
+        function mostrar(lista = inventario) {
+            const cont = document.getElementById("products");
+            cont.innerHTML = "";
+            lista.forEach(p => {
+                if (p.stock <= 0) return;
+                const div = document.createElement("div");
+                div.className = "product-card";
+                div.onclick = () => agregar(p);
+                div.innerHTML = `<h3>${p.nombre}</h3><div class="price">S/${p.precio.toFixed(2)}</div><small>Stock: ${p.stock}</small>`;
+                cont.appendChild(div);
+            });
+        }
+
+        function filtrar() {
+            const t = document.getElementById("buscador").value.toLowerCase();
+            mostrar(inventario.filter(p => p.nombre.toLowerCase().includes(t)));
+        }
+
+        function agregar(p) {
+            const item = carrito.find(i => i.id === p.id);
+            if (item) {
+                if (item.cantidad >= p.stock) return alert("Sin stock");
+                item.cantidad++;
+            } else {
+                carrito.push({ ...p, cantidad: 1 });
+            }
+            actualizar();
+        }
+
+        function actualizar() {
+            const cont = document.getElementById("cartItems");
+            if (carrito.length === 0) {
+                cont.innerHTML = `<div style="text-align:center;color:#888;padding:20px">Vacío</div>`;
+                document.getElementById("total").textContent = "S/ 0.00";
+                document.getElementById("btnSell").disabled = true;
+                return;
+            }
+            let total = 0;
+            cont.innerHTML = "";
+            carrito.forEach((item, i) => {
+                total += item.precio * item.cantidad;
+                cont.innerHTML += `<div class="cart-item"><div>${item.nombre}<br><small>S/${item.precio} x ${item.cantidad}</small></div><div>S/${(item.precio * item.cantidad).toFixed(2)} <button onclick="quitar(${i})">×</button></div></div>`;
+            });
+            document.getElementById("total").textContent = "S/ " + total.toFixed(2);
+            document.getElementById("btnSell").disabled = false;
+        }
+
+        function quitar(i) {
+            carrito.splice(i, 1);
+            actualizar();
+        }
+
+        function limpiar() {
+            carrito = [];
+            actualizar();
+            document.getElementById("successMsg").style.display = "none";
+        }
+
+        function vender() {
+            carrito.forEach(item => {
+                const p = inventario.find(x => x.id === item.id);
+                if (p) p.stock -= item.cantidad;
+            });
+            localStorage.setItem("inventario", JSON.stringify(inventario));
+
+            const total = carrito.reduce((s, i) => s + i.precio * i.cantidad, 0);
+            const texto = carrito.map(i => i.cantidad > 1 ? `${i.nombre} x${i.cantidad}` : i.nombre).join(", ");
+
+            let ventas = JSON.parse(localStorage.getItem("ventas")) || [];
+            ventas.unshift({ fecha: new Date().toLocaleString("es-MX"), productos: texto, total });
+            localStorage.setItem("ventas", JSON.stringify(ventas));
+
+            document.getElementById("successMsg").style.display = "block";
+            setTimeout(() => {
+                limpiar();
+                mostrar();
+            }, 1000);
+        }
+
+        mostrar();
+    </script>
+</body>
+
+</html>
