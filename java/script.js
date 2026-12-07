@@ -213,33 +213,3 @@ function enviarReclamacion() {
     document.getElementById("recDetalle").value = "";
 }
 
-/* ---------- Flotantes en todas las páginas ---------- */
-function crearFlotantes() {
-    if (document.querySelector(".chatbot-contenedor")) return;
-
-    const libro = document.createElement("a");
-    libro.href = "reclamaciones.html";
-    libro.className = "libro-reclamaciones";
-    libro.title = "Libro de reclamaciones";
-    libro.innerHTML = '<div class="icono-libro">VR</div><span>Libro de<br>reclamaciones<br>virtual</span>';
-
-    const chat = document.createElement("div");
-    chat.className = "chatbot-contenedor";
-    chat.innerHTML = `
-        <button class="boton-chatbot" onclick="abrirChat()" aria-label="Abrir chat">Chat</button>
-        <div class="texto-chatbot">Chat <span></span></div>
-        <div class="ventana-chat" id="ventanaChat">
-            <div class="chat-header"><strong>Chat Vivileza</strong><button onclick="cerrarChat()">&#215;</button></div>
-            <div class="chat-mensajes" id="chatMensajes">
-                <div class="mensaje-bot">Hola. ¿Buscas útiles escolares o artículos para una celebración?</div>
-            </div>
-            <div class="chat-input">
-                <input type="text" id="mensajeUsuario" placeholder="Escribe tu mensaje..." onkeypress="enviarConEnter(event)">
-                <button onclick="enviarMensaje()">Enviar</button>
-            </div>
-        </div>`;
-
-    document.body.appendChild(libro);
-    document.body.appendChild(chat);
-}
-document.addEventListener("DOMContentLoaded", crearFlotantes);
